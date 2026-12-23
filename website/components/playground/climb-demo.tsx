@@ -168,19 +168,18 @@ const PLAYGROUND_ENDPOINT = "/api/playground/scrape";
  * from the gate (`liveUrl`). Exactly one is expected. `turnstileToken` is
  * forwarded to the gate as `cf` when Turnstile is configured. `endpoint` selects
  * the gate route (defaults to the Tier A scrape gate; the Tier B climb passes its
- * own route), and `email` is forwarded as the Tier B capture-gate param.
+ * own route).
  *
  * With neither `script` nor `liveUrl` the terminal is idle (the editable "ready
  * to type" state): pass `prompt` to replace the `webreaper scrape <url>` command
  * line with your own node (an input). `onConclude` fires once when a run reaches
- * a terminal outcome (used to reveal the CTA after the canned run, and the
- * waitlist nudge after a live run).
+ * a terminal outcome (used to reveal the CTA after the canned run and the
+ * option to scrape another site after a live run).
  */
 export function ClimbDemo({
   script,
   liveUrl,
   turnstileToken,
-  email,
   endpoint = PLAYGROUND_ENDPOINT,
   prompt,
   onConclude,
@@ -189,7 +188,6 @@ export function ClimbDemo({
   script?: ClimbScript;
   liveUrl?: string;
   turnstileToken?: string;
-  email?: string;
   endpoint?: string;
   prompt?: ReactNode;
   onConclude?: () => void;
@@ -207,7 +205,6 @@ export function ClimbDemo({
     if (liveUrl) {
       const params = new URLSearchParams({ url: liveUrl });
       if (turnstileToken) params.set("cf", turnstileToken);
-      if (email) params.set("email", email);
       const source = new EventSource(`${endpoint}?${params.toString()}`);
       source.onmessage = (e) => {
         let event: ClimbEvent;
@@ -239,7 +236,7 @@ export function ClimbDemo({
       return () => clearTimeout(t);
     }
     return playScript(script.events, dispatch);
-  }, [script, liveUrl, turnstileToken, email, endpoint, runId]);
+  }, [script, liveUrl, turnstileToken, endpoint, runId]);
 
   // Fire onConclude exactly once per run, when the outcome leaves "running". A
   // ref holds the latest callback so its identity does not re-trigger the effect;

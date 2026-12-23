@@ -1,4 +1,4 @@
-export type PlanAction = "install" | "subscribe" | "contact";
+export type PlanAction = "install" | "coming-soon" | "contact";
 
 export type Plan = {
   id: string;
@@ -52,8 +52,8 @@ export const plans: Plan[] = [
       "Storage and exports",
       "Email support",
     ],
-    cta: "Join the waitlist",
-    action: "subscribe",
+    cta: "Coming soon",
+    action: "coming-soon",
     featured: true,
   },
   {
@@ -88,7 +88,7 @@ export const pricingFaqs = [
   },
   {
     q: "When does Cloud launch?",
-    a: "Cloud is in early access. The prices shown are indicative; join the waitlist and we will email you before billing starts. No credit card is needed to join.",
+    a: "Cloud is in development. The prices shown are indicative; signups are currently closed.",
   },
   {
     q: "Can I self-host the paid features?",

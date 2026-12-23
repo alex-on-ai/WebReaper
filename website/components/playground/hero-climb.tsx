@@ -4,7 +4,6 @@ import { type FormEvent, useState } from "react";
 import { ArrowRight, Globe } from "lucide-react";
 import { ClimbDemo } from "./climb-demo";
 import { TurnstileWidget } from "./turnstile";
-import { WaitlistNudge } from "./waitlist-nudge";
 import { CLIMB_SCRIPTS } from "@/lib/playground/climb-events";
 
 // The hero terminal does both jobs with one chrome: a recorded climb plays on
@@ -12,7 +11,7 @@ import { CLIMB_SCRIPTS } from "@/lib/playground/climb-events";
 // line into an editable input. The user types any URL; the climb (HTTP -> headed
 // Chromium through a residential proxy) streams back in place through the
 // same-origin Tier B gate (/api/playground/tier-b/scrape). No email up front
-// (run free); a waitlist nudge appears after the run.
+// (run free); users can scrape another site after the run.
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 const TIERB_ENDPOINT = "/api/playground/tier-b/scrape";
 
@@ -47,7 +46,7 @@ type Phase = "canned" | "editing" | "running";
 
 /**
  * The landing-page hero climb. Recorded climb -> CTA -> editable command line ->
- * live run -> waitlist nudge, all in one terminal. The live path (CTA onward)
+ * live run, all in one terminal. The live path (CTA onward)
  * only appears when `live` is true (NEXT_PUBLIC_PLAYGROUND_TIERB_LIVE=1); until
  * then the hero is a pure recording.
  */
@@ -179,15 +178,9 @@ export function HeroClimb({ live, className }: { live: boolean; className?: stri
         </div>
       )}
 
-      {/* After a live run: the "ask after" waitlist nudge + scrape-another. */}
+      {/* After a live run: scrape another site. */}
       {phase === "running" && runConcluded && (
         <div className="mt-5 flex flex-col items-center gap-3">
-          <div className="w-full max-w-md rounded-lg border border-border bg-surface/60 p-4 text-center">
-            <p className="text-sm font-medium text-foreground">
-              Want WebReaper Cloud to run crawls like this for you?
-            </p>
-            <WaitlistNudge className="mt-3" />
-          </div>
           <button
             type="button"
             onClick={scrapeAnother}

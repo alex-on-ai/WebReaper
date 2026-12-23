@@ -367,10 +367,17 @@ jobs:
         # `--self-contained true` is redundant with PublishAot=true (which
         # implies self-contained) but the user-spec asked for it explicitly
         # and it makes the intent unambiguous at the call site.
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
         run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::CLI release tag must be a semantic version prefixed with v"
+            exit 1
+          fi
+          VERSION="${RELEASE_TAG#v}"
           dotnet publish WebReaper.Cli/WebReaper.Cli.csproj \
             -c Release -r ${{ matrix.rid }} \
-            --self-contained true -p:PublishAot=true \
+            --self-contained true -p:PublishAot=true -p:Version="$VERSION" \
             --nologo
         shell: bash
 

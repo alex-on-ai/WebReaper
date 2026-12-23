@@ -98,6 +98,17 @@ public sealed class CliEndToEndTests : IClassFixture<CliSiteFixture>
     }
 
     [Fact]
+    public async Task Rendered_denial_is_not_emitted_as_successful_markdown()
+    {
+        var r = await RunCli(["scrape", _site.Url("/rendered-denial"), "--no-auto-stealth"],
+            ("WEBREAPER_NO_UPDATE_CHECK", "1"));
+
+        Assert.Equal(1, r.ExitCode);
+        Assert.DoesNotContain("Access Denied", r.Stdout);
+        Assert.Contains("still blocked", r.Stderr);
+    }
+
+    [Fact]
     public async Task Scrape_with_schema_emits_the_extracted_fields()
     {
         var schemaPath = Path.Combine(Path.GetTempPath(), $"wr-schema-{Guid.NewGuid():N}.json");

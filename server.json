@@ -3,7 +3,7 @@
   "name": "io.github.alex-on-ai/webreaper",
   "title": "WebReaper",
   "description": "AI-native web scraper: scrape, crawl and map any site to clean markdown over stdio. MIT-licensed.",
-  "version": "11.3.2",
+  "version": "11.3.3",
   "websiteUrl": "https://webreaper.ai",
   "repository": {
     "url": "https://github.com/alex-on-ai/WebReaper",
@@ -14,7 +14,7 @@
       "registryType": "nuget",
       "registryBaseUrl": "https://api.nuget.org/v3/index.json",
       "identifier": "WebReaper.Mcp",
-      "version": "11.3.2",
+      "version": "11.3.3",
       "transport": {
         "type": "stdio"
       }

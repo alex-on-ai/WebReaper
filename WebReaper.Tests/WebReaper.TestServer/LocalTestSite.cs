@@ -188,6 +188,12 @@ public sealed class LocalTestSite : IAsyncDisposable
                 "text/html");
         });
 
+        // Synthetic 200 denial document, deliberately without transport-level
+        // challenge metadata: the CLI must not report it as successful content.
+        app.MapGet("/rendered-denial", () => Html(
+            "<html><head><title>Access Denied</title></head>"
+            + "<body><h1>Access Denied</h1><p>Reference #0.123</p></body></html>"));
+
         // ---- /challenge : emits a bot-check marker (BotCheckDetector) ----
         app.MapGet("/challenge", () => Html(@"
 <!doctype html><html><head><title>Just a moment...</title></head>

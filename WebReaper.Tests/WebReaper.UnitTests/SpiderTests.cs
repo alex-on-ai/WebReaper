@@ -90,6 +90,30 @@ public class SpiderTests
         Assert.Equal("stub", report.Block.Reason);
     }
 
+    [Theory]
+    [InlineData("<title>Access Denied</title><h1>Access Denied</h1><p>Reference #0.123</p>")]
+    [InlineData("<h1>Sorry, you have been blocked</h1><p>You are unable to access example.test</p><p>Cloudflare Ray ID: 123</p>")]
+    [InlineData("<h2>Beveiliging wordt geverifieerd</h2><p>Verificatie geslaagd. Wachten tot example.test reageert</p>")]
+    public async Task Rendered_denial_is_reported_for_suppression_even_with_records(string html)
+    {
+        var report = await Spider(new FakeLoader(html), new Schema { new("title", "h1, h2") })
+            .CrawlAsync(Job("https://x.test/"));
+
+        Assert.Equal(BlockConfidence.High, report.Block.Confidence);
+        Assert.True(BlockDropPolicy.ShouldDrop(report.Block, 1));
+    }
+
+    [Theory]
+    [InlineData("<h1>Access Denied</h1><p>Please sign in to your account.</p>")]
+    [InlineData("<h1>Article about Cloudflare</h1><p>Sorry, you have been blocked. Cloudflare Ray ID: example.</p>")]
+    public async Task Ordinary_pages_are_not_classified_as_rendered_denials(string html)
+    {
+        var report = await Spider(new FakeLoader(html), new Schema { new("title", "h1") })
+            .CrawlAsync(Job("https://x.test/"));
+
+        Assert.Equal(BlockConfidence.None, report.Block.Confidence);
+    }
+
     private sealed class StubBlockDetector(BlockVerdict verdict) : IBlockDetector
     {
         public BlockVerdict Detect(PageLoadResult result) => verdict;

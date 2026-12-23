@@ -4,7 +4,7 @@
  * Turnstile token, enforce per-IP + global rate limits, then proxy the backend
  * SSE through (so the Fly URL stays private and gating is centralized).
  *
- * Everything here is a fail-soft seam, matching lib/billing.ts: with no env
+ * Everything here is a fail-soft seam, with no env
  * configured the gate is OPEN (so local dev and unconfigured previews still
  * work), and a loud server warning makes an unconfigured PRODUCTION deploy
  * obvious. Set TURNSTILE_SECRET_KEY + the Upstash vars to arm it.
@@ -254,46 +254,6 @@ export function allowedTierBTarget(url: URL): GateVerdict {
   return match
     ? { ok: true }
     : { ok: false, reason: "This demo runs only against its curated example sites." };
-}
-
-// Pragmatic email shape check for the gate: one @, a dot in the domain, no
-// whitespace. Not RFC-perfect; it only has to reject junk.
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-/**
- * Tier B email-capture gate (the 2026-05-30 decision: the live climb is gated by
- * an email that feeds the Stripe-ready waitlist). Validates the address and
- * records it best-effort to the lead store, then allows. A missing or malformed
- * email is the only block; a store outage never blocks, since the lead is already
- * in hand.
- */
-export async function captureEmail(email: string | null, ip: string): Promise<GateVerdict> {
-  const value = email?.trim().toLowerCase() ?? "";
-  if (!value || value.length > 254 || !EMAIL_RE.test(value)) {
-    return { ok: false, reason: "Enter your email to run the full browser climb." };
-  }
-  await recordLead(value, ip);
-  return { ok: true };
-}
-
-// Best-effort lead capture into a deduplicated Upstash set. Unconfigured => log
-// the lead so it is recoverable (a missing store must not silently drop the
-// funnel, matching lib/billing.ts's waitlist behaviour). Never throws.
-async function recordLead(email: string, ip: string): Promise<void> {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-  if (!url || !token) {
-    console.warn(
-      `[playground] lead captured but Upstash is unset, so it was NOT stored. ` +
-        `Recover from this log: email=${email} ip=${ip}.`,
-    );
-    return;
-  }
-  try {
-    await redisMultiExec(url, token, [["SADD", "pg:playground:leads", email]]);
-  } catch (err) {
-    console.error("[playground] lead store error (the run is still allowed):", err);
-  }
 }
 
 // The per-job browser-time ceiling the backend enforces (its ~45s kill). The

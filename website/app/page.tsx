@@ -163,7 +163,7 @@ const pricing = [
     name: "Cloud",
     price: "Early access",
     tagline: "Hosted scheduled crawls, managed proxies and stealth, a team dashboard.",
-    cta: "Join the waitlist",
+    cta: "Learn about Cloud",
     href: "/pricing",
     featured: true,
   },

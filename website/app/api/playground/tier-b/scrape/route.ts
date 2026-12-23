@@ -1,7 +1,6 @@
 import {
   SSE_HEADERS,
   allowedTierBTarget,
-  captureEmail,
   checkRateLimits,
   checkTierBBudget,
   clientIp,
@@ -21,9 +20,9 @@ const BACKEND_URL = process.env.PLAYGROUND_TIERB_BACKEND_URL ?? "http://localhos
 
 /**
  * Tier B playground gate. GET (so the client EventSource can consume it):
- *   /api/playground/tier-b/scrape?url=<encoded>&cf=<turnstile>&email=<address>
+ *   /api/playground/tier-b/scrape?url=<encoded>&cf=<turnstile>
  * The gated, metered tier: verify Turnstile, apply the per-IP / global rate
- * limits, capture the email (lead funnel), then meter the daily browser-time
+ * limits, then meter the daily browser-time
  * budget before spending a browser Machine. On success it streams the Tier B
  * backend /tier-b/scrape/stream SSE through, injecting the shared secret.
  */
@@ -44,12 +43,6 @@ export async function GET(req: Request): Promise<Response> {
 
   const limit = await checkRateLimits(ip);
   if (!limit.ok) return sseError(limit.reason);
-
-  // Email is now captured AFTER the run (the post-run waitlist nudge), so the
-  // climb starts with no friction. If a client still passes one, capture it
-  // best-effort; an invalid address is ignored rather than blocking the run.
-  const rawEmail = params.get("email");
-  if (rawEmail) await captureEmail(rawEmail, ip);
 
   const budget = await checkTierBBudget();
   if (!budget.ok) return sseError(budget.reason);

@@ -62,7 +62,9 @@ internal class Spider : ISpider
 
         // ADR-0083: classify the load before the crawl step runs (the verdict is
         // independent of the outcome). Pure and non-throwing; the driver reads it.
-        var block = BlockDetector.Detect(page);
+        var block = BlockDetector is WebReaper.Core.Blocking.Concrete.BlockDetector builtIn
+            ? builtIn.DetectResidual(page)
+            : BlockDetector.Detect(page);
 
         var outcome = await CrawlStep.StepAsync(job, page.Html, ParsingScheme);
 

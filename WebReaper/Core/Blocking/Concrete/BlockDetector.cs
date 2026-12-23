@@ -1,3 +1,4 @@
+using AngleSharp.Html.Parser;
 using WebReaper.Core.Blocking.Abstract;
 using WebReaper.Core.Loaders.Abstract;
 
@@ -53,6 +54,41 @@ public sealed class BlockDetector : IBlockDetector
         }
 
         return BlockVerdict.None;
+    }
+
+    // This check runs only on the final loaded document at the Spider boundary.
+    // It does not select or retry transports. A rendered denial document can
+    // have no response metadata, yet yield a non-empty Markdown record.
+    internal BlockVerdict DetectResidual(PageLoadResult result)
+    {
+        var verdict = Detect(result);
+        if (verdict.Confidence == BlockConfidence.High || string.IsNullOrWhiteSpace(result.Html))
+            return verdict;
+
+        var html = result.Html;
+        if (!html.Contains("Access Denied", StringComparison.OrdinalIgnoreCase)
+            && !html.Contains("Sorry, you have been blocked", StringComparison.OrdinalIgnoreCase)
+            && !html.Contains("Beveiliging wordt geverifieerd", StringComparison.OrdinalIgnoreCase))
+            return verdict;
+
+        using var document = new HtmlParser().ParseDocument(html);
+        var title = document.Title?.Trim() ?? "";
+        var heading = document.QuerySelector("h1, h2")?.TextContent.Trim() ?? "";
+        var body = document.Body?.TextContent ?? "";
+        bool IsHeading(string value) => title.Equals(value, StringComparison.OrdinalIgnoreCase)
+            || heading.Equals(value, StringComparison.OrdinalIgnoreCase);
+        bool HasText(string value) => body.Contains(value, StringComparison.OrdinalIgnoreCase);
+
+        // Require a leading denial heading AND corroborating denial text, not
+        // a vendor name or phrase quoted by an ordinary article.
+        if ((IsHeading("Access Denied") && HasText("Reference #"))
+            || (IsHeading("Sorry, you have been blocked")
+                && (HasText("Cloudflare Ray ID") || HasText("You are unable to access")))
+            || (IsHeading("Beveiliging wordt geverifieerd")
+                && HasText("Verificatie geslaagd") && HasText("Wachten tot")))
+            return new BlockVerdict(BlockConfidence.High, "Rendered access-denial or verification document.");
+
+        return verdict;
     }
 
     // High-confidence challenge response-header keys (looked up case-insensitively

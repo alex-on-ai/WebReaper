@@ -1,5 +1,13 @@
 # Changelog
 
+## 11.3.3: Release consistency and residual denial reporting
+
+- Includes the previously merged browser installer corrections and other fixes since 11.3.2.
+- Aligns CLI release artifacts and their reported version.
+- Suppresses recognized rendered denial documents rather than emitting them as successful scrape output, with offline regression coverage.
+
+All 15 packages ship at 11.3.3 (lockstep).
+
 ## 11.3.2: WebReaper.Mcp registry ownership marker
 
 A metadata-only patch to WebReaper.Mcp. No API or behaviour changes.
